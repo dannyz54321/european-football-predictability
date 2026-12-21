@@ -2,7 +2,7 @@
 
 This project looks at how predictable football results are, using 25,979 matches from 11 European leagues (2008/09 to 2015/16). It covers home advantage, recent form, and how results compared with bookmakers' odds. It also includes a forecasting model, tested on a season it had not seen and compared with Bet365.
 
-**Tools:** SQL (SQLite), Python (pandas, scikit-learn, matplotlib), Jupyter, pytest
+**Tools:** SQL (SQLite), Python (pandas, scikit-learn, matplotlib), Power BI, Jupyter, pytest
 
 The written report is in [report/findings.md](report/findings.md). The SQL analysis is in [notebooks/analysis.ipynb](notebooks/analysis.ipynb), and the model is explained step by step in [notebooks/forecasting.ipynb](notebooks/forecasting.ipynb).
 
@@ -35,6 +35,14 @@ The model gives each team an Elo rating, which rises and falls with its results,
 Using past scores alone, the model gets most of the way from a simple average to the bookmaker. Recent form added almost nothing once team strength was known. The Premier League was the hardest of the nine leagues to predict.
 
 ![Prediction error by league](output/forecast_by_league.png)
+
+## Dashboard
+
+![Overview page of the Power BI dashboard](output/dashboard.png)
+
+The Power BI dashboard has three pages: the forecast results by league, a match explorer that starts with the biggest upsets, and home advantage by season. Each page can be filtered by league.
+
+To use it, download [football.pbix](dashboard/football.pbix) and open it in Power BI Desktop, which is free on Windows. The data is included in the file. Switzerland and Poland only have results on the home advantage page, as they were not part of the model test.
 
 ## Running the forecasting system
 
