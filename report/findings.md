@@ -130,13 +130,25 @@ All five were home defeats for strong favourites. Bet365 gave the winner a bette
 
 Leicester's title season also exposes the model's main weakness. Their rating rose from 1386 to 1533 over the campaign, yet going into the final match they were rated only eighth in the league, having already won it. Ratings that move slowly are more reliable on average, but they are late to recognise a team that improves quickly.
 
+### How unlikely was the title?
+
+To put a figure on it, the 2015/16 season was simulated 100,000 times using only what was known before it began. Results were drawn at random from the model's probabilities, and ratings were updated as each simulated season went on.
+
+![Simulated and actual points](../output/season_simulation.png)
+
+Leicester won the league in 3 of the 100,000 simulations, or about 1 in 33,000. On average they finished 15th with 39 points, 42 fewer than they went on to collect. Chelsea were the season's other great surprise: second favourites with a 29.9% chance of the title, they finished 10th.
+
+The same method worked well elsewhere. Across seven leagues, 90% of teams finished 2015/16 inside the range that the simulation gave a 90% chance. The favourite won the title in five of the other six leagues, and in the Netherlands it went to the second favourite, PSV.
+
+Very small chances should be treated with caution. In the five earlier seasons used to check the method, two champions came from teams given 1% or less, Montpellier in 2011/12 and Atlético Madrid in 2013/14, when fewer than one would be expected. Leicester's true chance was therefore probably somewhat higher than 1 in 33,000, though still very small.
+
 ## Data and method
 
 The analysis uses the [European Soccer Database](https://www.kaggle.com/datasets/hugomathien/soccer) from Kaggle and was carried out in SQL (SQLite) and Python. League tables were rebuilt from the raw match results as a check on the data. The rebuilt 2015/16 Premier League table has Leicester first with 81 points and Arsenal second with 71.
 
 The betting results rely on Bet365 odds, which are available for 22,592 matches in nine leagues. Confidence intervals use the normal approximation, with bets on the same match grouped together. They were calculated separately and do not appear in the notebook.
 
-The interval for the forecasting model was found by resampling the test matches 2,000 times, and is included in the forecasting notebook. A Power BI dashboard in the project repository presents the forecast results by league and match, along with home advantage by season. Belgium's incomplete 2013/14 season was removed before the model was built.
+The interval for the forecasting model was found by resampling the test matches 2,000 times, and is included in the forecasting notebook. A Power BI dashboard in the project repository presents the forecast results by league and match, along with home advantage by season. Belgium's incomplete 2013/14 season was removed before the model was built. The season simulation covers the seven leagues where the title is decided by a full set of home and away matches in the data.
 
 ## Limitations
 

@@ -6,6 +6,7 @@ import pytest
 from src.clean import check, clean
 from src.elo import add_elo
 from src.model import train
+from src.simulate import final_table, prepare, simulate, summarise
 
 
 @pytest.fixture
@@ -68,3 +69,42 @@ def test_stronger_teams_get_better_chances():
     assert np.allclose(probs.sum(axis=1), 1)
     assert list(model.classes_) == ["Away", "Draw", "Home"]
     assert probs[0, 2] < probs[1, 2] < probs[2, 2]
+
+
+@pytest.fixture
+def league():
+    """Three seasons of four teams playing each other home and away. Team 0 is the best, team 3 the worst."""
+    rng = np.random.default_rng(2)
+    rows = []
+    for year in (2008, 2009, 2010):
+        for home in range(4):
+            for away in range(4):
+                if home != away:
+                    gap = int(np.clip(rng.normal(away - home, 1), -3, 3))
+                    rows.append({"match_id": len(rows), "season": f"{year}/{year + 1}",
+                                 "date": pd.Timestamp(f"{year}-08-01") + pd.Timedelta(days=len(rows) % 12),
+                                 "home_id": home, "home_team": f"Team {home}", "away_id": away, "away_team": f"Team {away}",
+                                 "home_goals": max(gap, 0), "away_goals": max(-gap, 0),
+                                 "result": "Home" if gap > 0 else "Away" if gap < 0 else "Draw"})
+    return pd.DataFrame(rows)
+
+
+def test_simulated_seasons_add_up(league):
+    fixtures = league[league["season"] == "2010/2011"]
+    simulated = simulate(fixtures, prepare(league, "2010/2011", 20, 1400), 20, 1400, spread=25, runs=300)
+    teams, points, positions = simulated
+    assert (np.sort(positions, axis=1) == [1, 2, 3, 4]).all()
+    assert (points.sum(axis=1) >= 2 * len(fixtures)).all() and (points.sum(axis=1) <= 3 * len(fixtures)).all()
+    assert np.isclose(summarise(fixtures, simulated)["title"].sum(), 1)
+    assert points[:, 0].mean() > points[:, 3].mean()
+
+
+def test_simulation_does_not_use_the_season_it_predicts(league):
+    changed = league.copy()
+    changed.loc[changed["season"] == "2010/2011", ["home_goals", "away_goals", "result"]] = [0, 9, "Away"]
+    runs = []
+    for matches in (league, changed):
+        fixtures = matches[matches["season"] == "2010/2011"]
+        runs.append(simulate(fixtures, prepare(matches, "2010/2011", 20, 1400), 20, 1400, spread=25, runs=100))
+    assert (runs[0][1] == runs[1][1]).all()
+    assert not final_table(league[league["season"] == "2010/2011"]).equals(final_table(changed[changed["season"] == "2010/2011"]))

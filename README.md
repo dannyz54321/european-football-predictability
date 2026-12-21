@@ -1,10 +1,10 @@
 # How Predictable Is European Football?
 
-This project looks at how predictable football results are, using 25,979 matches from 11 European leagues (2008/09 to 2015/16). It covers home advantage, recent form, and how results compared with bookmakers' odds. It also includes a forecasting model, tested on a season it had not seen and compared with Bet365.
+This project looks at how predictable football results are, using 25,979 matches from 11 European leagues (2008/09 to 2015/16). It covers home advantage, recent form, and how results compared with bookmakers' odds. It also includes a forecasting model, tested on a season it had not seen and compared with Bet365, and a simulation of the 2015/16 season.
 
 **Tools:** SQL (SQLite), Python (pandas, scikit-learn, matplotlib), Power BI, Jupyter, pytest
 
-The written report is in [report/findings.md](report/findings.md). The SQL analysis is in [notebooks/analysis.ipynb](notebooks/analysis.ipynb), and the model is explained step by step in [notebooks/forecasting.ipynb](notebooks/forecasting.ipynb).
+The written report is in [report/findings.md](report/findings.md). The SQL analysis is in [notebooks/analysis.ipynb](notebooks/analysis.ipynb), and the model is explained step by step in [notebooks/forecasting.ipynb](notebooks/forecasting.ipynb). The season simulation is in [notebooks/season_simulation.ipynb](notebooks/season_simulation.ipynb).
 
 ## What the data shows
 
@@ -35,6 +35,12 @@ The model gives each team an Elo rating, which rises and falls with its results,
 Using past scores alone, the model gets most of the way from a simple average to the bookmaker. Recent form added almost nothing once team strength was known. By log loss, the Premier League was the hardest of the nine leagues to predict.
 
 ![Prediction error by league](output/forecast_by_league.png)
+
+## How unlikely was Leicester's title?
+
+The 2015/16 Premier League was simulated 100,000 times, using only what was known before the season began. Leicester won it 3 times, or about 1 in 33,000, and finished 15th on average. Checks on earlier seasons suggest that chances this small are slightly underestimated, but the title was still a remarkable result.
+
+![Simulated and actual points, Premier League 2015/16](output/season_simulation.png)
 
 ## Dashboard
 
@@ -68,6 +74,7 @@ The code is in [src](src):
 | [clean.py](src/clean.py) | Cleans and checks the matches, and reports what each rule removed |
 | [elo.py](src/elo.py) | Calculates team ratings |
 | [model.py](src/model.py) | Tunes, trains and tests the model |
+| [simulate.py](src/simulate.py) | Plays out whole seasons using the model |
 | [config.py](src/config.py) | Settings |
 
 The cleaning can be run by itself with `python -m src.clean`. The source data is in good condition, so only 12 of the 25,979 matches are removed, all from Belgium's incomplete 2013/14 season.
@@ -92,7 +99,7 @@ Files 04, 05 and 07 need the temporary views from `02_views.sql`, so run that fi
 ## Running the notebooks
 
 1. Install the packages with `pip install -r requirements.txt`.
-2. Open either notebook in the `notebooks` folder and run all cells.
+2. Open any notebook in the `notebooks` folder and run all cells.
 
 The database is downloaded automatically if it is missing.
 
