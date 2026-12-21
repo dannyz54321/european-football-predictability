@@ -32,7 +32,7 @@ The model gives each team an Elo rating, which rises and falls with its results,
 | Elo model | 50.4% | 0.9941 |
 | Bet365 | 52.0% | 0.9781 |
 
-Using past scores alone, the model gets most of the way from a simple average to the bookmaker. Recent form added almost nothing once team strength was known. The Premier League was the hardest of the nine leagues to predict.
+Using past scores alone, the model gets most of the way from a simple average to the bookmaker. Recent form added almost nothing once team strength was known. By log loss, the Premier League was the hardest of the nine leagues to predict.
 
 ![Prediction error by league](output/forecast_by_league.png)
 

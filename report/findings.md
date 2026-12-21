@@ -8,7 +8,7 @@ European football is predictable up to a point. Outcomes that Bet365 priced belo
 
 The odds themselves were least generous on unlikely outcomes. Bets at 8 or more lost 26.8% of the money staked, compared with 2.1% for heavy favourites. Home advantage also weakened over the period, with home wins falling from 47.1% of matches to 43.9%.
 
-A forecasting model based only on past results picked the correct outcome in 50.4% of matches in 2015/16, a season it had not seen. Bet365's odds managed 52.0%, and always choosing a home win would have managed 44.3%.
+A forecasting model based only on past results picked the correct outcome in 50.4% of matches in 2015/16, a season it had not seen. Bet365's odds managed 52.0%, and always choosing a home win would have managed 44.3%. The model's probabilities were also broadly reliable: when it gave one result a chance of 70% or more, that result happened 78.0% of the time.
 
 ## Returns on favourites and longshots
 
@@ -66,6 +66,8 @@ Form is therefore a useful signal, though it should be read with care. Better te
 
 The model gives every team an Elo rating, a measure of strength that rises after good results and falls after poor ones. The difference between the two ratings before kick-off is then converted into the chance of a home win, draw or away win. The model was trained on seasons up to 2013/14, adjusted using 2014/15, and tested on 2015/16 after retraining on all earlier seasons.
 
+Of the settings tried, the best were those that moved ratings only slightly after each match. This suggests that a single result says little about how good a team is.
+
 Forecasts were scored using log loss, which rewards accurate probabilities and penalises confident mistakes. A lower score is better.
 
 | 2015/16, 2,905 matches | Correct results | Log loss |
@@ -80,11 +82,47 @@ Even Bet365 was right only about half the time, which says a good deal about the
 
 Adding recent form to the model made almost no difference. In the 2014/15 season used for tuning, log loss moved from 0.9822 to 0.9821. Once a team's strength is known, its last five results appear to say little more.
 
+### Reliability of the probabilities
+
+A forecast is only useful if its percentages can be trusted. Home teams given a 60% chance, for example, should win about 60% of the time.
+
+![Predicted and actual home wins](../output/forecast_calibration.png)
+
+Both the model and Bet365 follow the diagonal line, which marks a perfect match, fairly closely. The model was too generous to home teams in the middle of the range: those given a chance of 50% to 60% won 48.2% of their matches, against an average forecast of 54.6%. One possible reason is that home advantage was weaker in 2015/16 than in the seasons used for training.
+
+The model was also right more often when it was more confident.
+
+| Chance given to the most likely result | Matches | Correct |
+|---|---:|---:|
+| Under 40% | 396 | 34.6% |
+| 40% to 50% | 968 | 40.0% |
+| 50% to 60% | 679 | 49.3% |
+| 60% to 70% | 476 | 63.7% |
+| 70% or more | 386 | 78.0% |
+
+Nearly half of all matches fell into the first two rows, where no result was given an even chance. This helps to explain why overall accuracy stays close to 50%.
+
 ### Differences between leagues
 
 ![Prediction error by league](../output/forecast_by_league.png)
 
-In 2015/16 the Premier League was the hardest of the nine leagues to predict, for both the model and Bet365, and Portugal's was the easiest. These figures cover one season, and the order could change from year to year.
+Measured by log loss, the Premier League was the hardest of the nine leagues to predict in 2015/16, for both the model and Bet365, and Portugal's was the easiest. The model roughly matched Bet365 in the Netherlands and trailed it everywhere else.
+
+The order is different when only correct picks are counted: the model did worst in Scotland (43.9%) and best in the Netherlands (55.9%). Log loss is the fuller measure, as it takes account of how confident each forecast was. These figures cover one season, and the order could change from year to year.
+
+### The biggest upsets
+
+The table shows the five results in 2015/16 that the model considered least likely.
+
+| Date | Match | Model | Bet365 |
+|---|---|---:|---:|
+| 4 April 2016 | Porto 0-1 Tondela | 2.2% | 4.1% |
+| 7 February 2016 | Porto 1-2 Arouca | 3.1% | 5.0% |
+| 19 December 2015 | Celtic 1-2 Motherwell | 3.2% | 5.0% |
+| 2 March 2016 | Bayern Munich 1-2 Mainz | 5.2% | 4.6% |
+| 5 December 2015 | Chelsea 0-1 Bournemouth | 5.4% | 10.2% |
+
+All five were home defeats for strong favourites. Bet365 gave the winner a better chance in four of them, although this is partly because the list was chosen from the model's own largest misses.
 
 ### Leicester City
 
@@ -98,7 +136,7 @@ The analysis uses the [European Soccer Database](https://www.kaggle.com/datasets
 
 The betting results rely on Bet365 odds, which are available for 22,592 matches in nine leagues. Confidence intervals use the normal approximation, with bets on the same match grouped together. They were calculated separately and do not appear in the notebook.
 
-The interval for the forecasting model was found by resampling the test matches 2,000 times, and is included in the forecasting notebook. Belgium's incomplete 2013/14 season was removed before the model was built.
+The interval for the forecasting model was found by resampling the test matches 2,000 times, and is included in the forecasting notebook. A Power BI dashboard in the project repository presents the forecast results by league and match, along with home advantage by season. Belgium's incomplete 2013/14 season was removed before the model was built.
 
 ## Limitations
 
