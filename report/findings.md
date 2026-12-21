@@ -1,12 +1,14 @@
 # How Predictable Is European Football?
 
-This report examines 25,979 league matches from 11 European leagues, played between the 2008/09 and 2015/16 seasons. It compares results with bookmakers' odds and looks at how home advantage and recent form relate to the outcome of a match.
+This report examines 25,979 league matches from 11 European leagues, played between the 2008/09 and 2015/16 seasons. It compares results with bookmakers' odds, looks at how home advantage and recent form relate to the outcome of a match, and tests how well results can be forecast from past scores.
 
 ## Summary
 
 European football is predictable up to a point. Outcomes that Bet365 priced below 1.5 came in 75.6% of the time, so strong favourites usually won, but roughly one in four still failed to do so. Over a full season the surprises can be much larger, as Leicester City showed in 2015/16 by finishing 27.7 points above the total implied by the odds.
 
 The odds themselves were least generous on unlikely outcomes. Bets at 8 or more lost 26.8% of the money staked, compared with 2.1% for heavy favourites. Home advantage also weakened over the period, with home wins falling from 47.1% of matches to 43.9%.
+
+A forecasting model based only on past results picked the correct outcome in 50.4% of matches in 2015/16, a season it had not seen. Bet365's odds managed 52.0%, and always choosing a home win would have managed 44.3%.
 
 ## Returns on favourites and longshots
 
@@ -58,7 +60,37 @@ Playing at home remained a clear benefit throughout. The data does not explain w
 
 Teams that had averaged at least 2 points per game over their previous five matches won 49.7% of their next matches. For teams averaging below 0.8, the figure was 30.2%.
 
-Form is therefore a useful signal, though it should be read with care. Better teams tend to have better form, so part of the gap reflects underlying quality rather than momentum. Separating the two would require a model that also accounts for team strength.
+Form is therefore a useful signal, though it should be read with care. Better teams tend to have better form, so part of the gap reflects underlying quality rather than momentum. The forecasting model in the next section allows the two to be separated, and suggests that quality accounts for most of it.
+
+## Forecasting results
+
+The model gives every team an Elo rating, a measure of strength that rises after good results and falls after poor ones. The difference between the two ratings before kick-off is then converted into the chance of a home win, draw or away win. The model was trained on seasons up to 2013/14, adjusted using 2014/15, and tested on 2015/16 after retraining on all earlier seasons.
+
+Forecasts were scored using log loss, which rewards accurate probabilities and penalises confident mistakes. A lower score is better.
+
+| 2015/16, 2,905 matches | Correct results | Log loss |
+|---|---:|---:|
+| Average home, draw and away rates | 44.3% | 1.0710 |
+| Elo model | 50.4% | 0.9941 |
+| Bet365 | 52.0% | 0.9781 |
+
+The model covers about 83% of the distance in log loss between the simple average and Bet365. The remaining difference is small but unlikely to be chance, with a 95% confidence interval of 0.0104 to 0.0222. Bookmakers can also take account of injuries, line-ups and transfers, none of which the model sees.
+
+Even Bet365 was right only about half the time, which says a good deal about the sport itself. Neither forecast ever made a draw the most likely outcome, although a quarter of the matches ended level.
+
+Adding recent form to the model made almost no difference. In the 2014/15 season used for tuning, log loss moved from 0.9822 to 0.9821. Once a team's strength is known, its last five results appear to say little more.
+
+### Differences between leagues
+
+![Prediction error by league](../output/forecast_by_league.png)
+
+In 2015/16 the Premier League was the hardest of the nine leagues to predict, for both the model and Bet365, and Portugal's was the easiest. These figures cover one season, and the order could change from year to year.
+
+### Leicester City
+
+![Elo ratings for Leicester and three contenders](../output/elo_leicester.png)
+
+Leicester's title season also exposes the model's main weakness. Their rating rose from 1386 to 1533 over the campaign, yet going into the final match they were rated only eighth in the league, having already won it. Ratings that move slowly are more reliable on average, but they are late to recognise a team that improves quickly.
 
 ## Data and method
 
@@ -66,14 +98,17 @@ The analysis uses the [European Soccer Database](https://www.kaggle.com/datasets
 
 The betting results rely on Bet365 odds, which are available for 22,592 matches in nine leagues. Confidence intervals use the normal approximation, with bets on the same match grouped together. They were calculated separately and do not appear in the notebook.
 
+The interval for the forecasting model was found by resampling the test matches 2,000 times, and is included in the forecasting notebook. Belgium's incomplete 2013/14 season was removed before the model was built.
+
 ## Limitations
 
 - The data ends in 2016 and does not describe football today.
-- Switzerland and Poland have no Bet365 odds, so the betting results exclude them.
+- Switzerland and Poland have no Bet365 odds, so the betting results and the model test exclude them.
 - Belgium's 2013/14 season contains only 12 matches, and Italy's 2011/12 season contains 358 of 380.
 - The odds come from a single bookmaker, and others may differ.
+- The model was tested on a single season and uses only final scores.
 - The results describe what happened. They do not establish what caused it.
 
 ## Next steps
 
-The natural extension is a forecasting model that combines team strength, recent form and home advantage. Testing it on seasons it has not seen, with the bookmaker's odds as the benchmark, would show how much of a match can realistically be predicted. Adding seasons after 2016 would also show whether home advantage has continued to decline.
+The most useful extension would be to add seasons after 2016. This would test the model on more than one season, show whether home advantage has continued to decline, and allow current matches to be predicted. Line-ups and player ratings, which are already in the database, could also help close the remaining gap to the bookmaker.

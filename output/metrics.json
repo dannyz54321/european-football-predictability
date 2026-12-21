@@ -1,0 +1,20 @@
+{
+  "test_season": "2015/2016",
+  "matches": 2905,
+  "k": 10,
+  "new_team_rating": 1350,
+  "scores": {
+    "Baseline": {
+      "log_loss": 1.071,
+      "correct_pct": 44.3
+    },
+    "Elo model": {
+      "log_loss": 0.9941,
+      "correct_pct": 50.4
+    },
+    "Bet365": {
+      "log_loss": 0.9781,
+      "correct_pct": 52.0
+    }
+  }
+}

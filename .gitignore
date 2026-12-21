@@ -6,3 +6,7 @@ data/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+
+# Saved model: rebuilt by run_pipeline.py
+models/
+.pytest_cache/
